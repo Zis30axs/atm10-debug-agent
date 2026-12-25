@@ -15,6 +15,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BrushableBlockEntity;
@@ -27,7 +28,7 @@ import java.util.Map;
 
 /**
  * BlockEntity 调试线框高亮模块（RenderLevelStageEvent @ Stage.AFTER_LEVEL）：
- * - 严格仅遍历玩家周围 6 区块内已加载的 LevelChunk.getBlockEntities()，零全方块暴力扫描。
+ * - 严格仅遍历当前观察点（兼容 FreeCam 自由相机位置）周围 6 区块内已加载的 LevelChunk.getBlockEntities()，零全方块暴力扫描。
  * - 关闭深度测试，使用 Minecraft 1.21.1 新版 Tesselator.begin -> BufferBuilder.build -> BufferUploader.drawWithShader 管线绘制 1×1×1 线框。
  * - 考古可疑方块（BrushableBlockEntity / 注册名含 suspicious，覆盖 allthemodium:suspicious_clay 与 suspicious_soul_sand）：亮洋红色。
  * - Lootr 战利品容器（lootr:*）：未开启为亮金色，当前玩家已开启为低饱和青灰色。
@@ -65,7 +66,8 @@ public final class BlockEntityHighlighter {
         }
 
         ClientChunkCache chunkSource = level.getChunkSource();
-        ChunkPos centerChunk = player.chunkPosition();
+        Entity viewEntity = mc.getCameraEntity() != null ? mc.getCameraEntity() : player;
+        ChunkPos centerChunk = viewEntity.chunkPosition();
         Vec3 camPos = event.getCamera().getPosition();
 
         BufferBuilder builder = Tesselator.getInstance().begin(

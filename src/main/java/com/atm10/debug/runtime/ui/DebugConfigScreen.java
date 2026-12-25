@@ -13,9 +13,9 @@ import org.lwjgl.glfw.GLFW;
  */
 public final class DebugConfigScreen extends Screen {
 
-    private static final int PANEL_WIDTH = 270;
-    private static final int PANEL_HEIGHT = 186;
-    private static final int BUTTON_WIDTH = 230;
+    private static final int PANEL_WIDTH = 276;
+    private static final int PANEL_HEIGHT = 212;
+    private static final int BUTTON_WIDTH = 236;
     private static final int BUTTON_HEIGHT = 20;
 
     private final DebugRuntimeController controller;
@@ -23,6 +23,7 @@ public final class DebugConfigScreen extends Screen {
     private Button highlighterButton;
     private Button gammaButton;
     private Button autoBridgeButton;
+    private Button freeCamButton;
 
     public DebugConfigScreen(DebugRuntimeController controller) {
         super(Component.literal("ATM10 开发调试与建造辅助面板"));
@@ -57,7 +58,13 @@ public final class DebugConfigScreen extends Screen {
             btn.setMessage(buildAutoBridgeLabel());
         }).bounds(btnX, startY + gap * 2, BUTTON_WIDTH, BUTTON_HEIGHT).build();
 
-        int bottomY = startY + gap * 3 + 8;
+        this.freeCamButton = Button.builder(buildFreeCamLabel(), btn -> {
+            boolean next = !this.controller.isFreeCamEnabled();
+            this.controller.setFreeCamEnabled(next);
+            btn.setMessage(buildFreeCamLabel());
+        }).bounds(btnX, startY + gap * 3, BUTTON_WIDTH, BUTTON_HEIGHT).build();
+
+        int bottomY = startY + gap * 4 + 8;
         int halfWidth = (BUTTON_WIDTH - 8) / 2;
 
         Button closeBtn = Button.builder(
@@ -78,6 +85,7 @@ public final class DebugConfigScreen extends Screen {
         this.addRenderableWidget(this.highlighterButton);
         this.addRenderableWidget(this.gammaButton);
         this.addRenderableWidget(this.autoBridgeButton);
+        this.addRenderableWidget(this.freeCamButton);
         this.addRenderableWidget(closeBtn);
         this.addRenderableWidget(unloadBtn);
     }
@@ -111,7 +119,7 @@ public final class DebugConfigScreen extends Screen {
         guiGraphics.drawCenteredString(this.font, this.title, centerX, panelTop + 12, 0xFFF5D76E);
         guiGraphics.drawCenteredString(
             this.font,
-            Component.literal("考古方块: 洋红 | Lootr: 未开亮金 / 已开低饱和青灰").withStyle(ChatFormatting.GRAY),
+            Component.literal("考古: 洋红 | Lootr: 亮金/青灰 | FreeCam: F6 + 滚轮调速").withStyle(ChatFormatting.GRAY),
             centerX,
             panelTop + 26,
             0xFFAAB4C4
@@ -142,6 +150,10 @@ public final class DebugConfigScreen extends Screen {
 
     private Component buildAutoBridgeLabel() {
         return formatToggle("自动桥接建造辅助 (Auto-Bridge)", this.controller.isAutoBridgeEnabled());
+    }
+
+    private Component buildFreeCamLabel() {
+        return formatToggle("自由视角 (FreeCam / F6 快捷键)", this.controller.isFreeCamEnabled());
     }
 
     private static Component formatToggle(String title, boolean enabled) {
