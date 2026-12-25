@@ -1,0 +1,27 @@
+# Gradle & ModDevGradle
+.gradle/
+build/
+out/
+run/
+runs/
+logs/
+crash-reports/
+
+# Gradle Wrapper Jar (keep wrapper properties/scripts if added later)
+!gradle/wrapper/gradle-wrapper.jar
+
+# IDE (IntelliJ IDEA / Eclipse / VS Code)
+.idea/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+.vscode/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.log
+*.tmp

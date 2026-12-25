@@ -1,0 +1,71 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.148'
+    id 'idea'
+}
+
+group = project.mod_group_id
+version = project.mod_version
+
+base {
+    archivesName = 'atm10-debug-agent'
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'NeoForged'
+        url = 'https://maven.neoforged.net/releases'
+    }
+}
+
+neoForge {
+    // 引入 Minecraft 1.21.1 (Mojmap) 与 NeoForge 21.1.x 编译期环境，生产环境直接使用 Mojmap 无需重混淆
+    version = project.neo_version
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release.set(21)
+}
+
+// 打包同时具备 Attach CLI (Main-Class) 与 JVM Agent (Agent-Class) 的轻量单 Jar
+// ModDevGradle 默认仅将 Minecraft / NeoForge 放入编译与运行类路径，此处进一步显式排除任何外部游戏包确保零污染
+tasks.named('jar', Jar).configure {
+    archiveBaseName.set('atm10-debug-agent')
+    archiveClassifier.set('')
+
+    exclude(
+        'net/minecraft/**',
+        'com/mojang/**',
+        'net/neoforged/**',
+        'cpw/mods/**',
+        'org/joml/**',
+        'org/lwjgl/**',
+        'META-INF/neoforge.mods.toml'
+    )
+
+    manifest {
+        attributes(
+            'Main-Class': 'com.atm10.debug.cli.AttachCli',
+            'Agent-Class': 'com.atm10.debug.agent.DebugAgent',
+            'Premain-Class': 'com.atm10.debug.agent.DebugAgent',
+            'Can-Redefine-Classes': 'false',
+            'Can-Retransform-Classes': 'false',
+            'Can-Set-Native-Method-Prefix': 'false'
+        )
+    }
+}
+
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}
